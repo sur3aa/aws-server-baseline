@@ -1,8 +1,8 @@
 # AWS server baseline
 
-[![tests](https://github.com/sur3aa/aws-server-baseline/actions/workflows/tests.yml/badge.svg)](https://github.com/sur3aa/aws-server-baseline/actions/workflows/tests.yml)
+![You reach the server through Session Manager. Traffic from the internet stops at the edge of the private network](assets/hero.svg)
 
-![You reach the server through Session Manager. Nothing can connect to it from the internet](assets/preview.png)
+[![tests](https://github.com/sur3aa/aws-server-baseline/actions/workflows/tests.yml/badge.svg)](https://github.com/sur3aa/aws-server-baseline/actions/workflows/tests.yml)
 
 One small Linux server on AWS, set up safely from the start: no open ports, no SSH keys, an encrypted disk, and an email when it goes down.
 
