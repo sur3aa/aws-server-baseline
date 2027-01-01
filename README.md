@@ -4,7 +4,7 @@
 
 [![tests](https://github.com/sur3aa/aws-server-baseline/actions/workflows/tests.yml/badge.svg)](https://github.com/sur3aa/aws-server-baseline/actions/workflows/tests.yml)
 
-One small Linux server on AWS, set up safely from the start: no open ports, no SSH keys, an encrypted disk, and an email when it goes down.
+One small Linux server on AWS, set up safely from the start: no open ports, no SSH keys, an encrypted disk, an email when it goes down, and a plan that notices when someone changes it by hand.
 
 It is written in the Terraform language and tested with [OpenTofu](https://opentofu.org/).
 
@@ -31,18 +31,17 @@ tofu init
 tofu apply -var="alert_email=you@example.com"
 ```
 
-Confirm the email from AWS, or the alarms will not reach you. Then connect:
+Confirm the email from AWS, or the alarms won't reach you. Then connect:
 
 ```bash
 $(tofu output -raw connect)
 ```
 
-## Decisions
+## If someone changes it by hand
 
-- **Session Manager instead of SSH.** There is no port to attack and no key to lose, and IAM decides who gets in.
-- **A public address with nothing open.** A private subnet would be stricter, but it needs a NAT gateway or VPC endpoints, which cost more than this server. I would choose the private subnet for company data.
-- **Missing data counts as down.** A stopped server sends no data. By default the alarm would ignore that.
-- **A new image does not replace the server.** Otherwise a routine `apply` could rebuild it without warning.
+Someone opens SSH "just for a minute" and forgets. Does the next `tofu plan` say so? In my first version it didn't, because a plan only compares what it created.
+
+Now a test makes seven changes by hand, such as opening SSH, making the server an administrator and silencing the alarm. The plan has to notice each one, and `apply` has to undo it. [The five it used to miss, and why](docs/decisions.md).
 
 ## Limits
 
@@ -54,8 +53,10 @@ $(tofu output -raw connect)
 
 `tofu test` uses a pretend AWS, so it needs no account and costs nothing. The tests fail if someone turns off disk encryption, the metadata token or the stopped-server alarm. GitHub also rejects any inbound rule or SSH key.
 
-It has not been applied to a live AWS account yet.
+A second test runs the same code against [moto](https://docs.getmoto.org/), which remembers changes, to check the ones made by hand. It's run again without the protection, and has to fail.
 
-## Credits
+It hasn't been applied to a live AWS account yet.
 
-Made by Malik Nakoa. MIT licence.
+## Licence
+
+MIT

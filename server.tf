@@ -42,6 +42,7 @@ resource "aws_instance" "server" {
   root_block_device {
     encrypted   = true
     volume_type = "gp3"
+    volume_size = 8
   }
 
   tags = { Name = "${var.name}-server" }
