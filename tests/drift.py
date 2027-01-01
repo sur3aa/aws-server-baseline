@@ -80,6 +80,8 @@ def main():
             except OSError:
                 time.sleep(0.5)
         tofu("apply", "-auto-approve")
+        # moto starts the server in the default group and only moves it on the second try. AWS doesn't.
+        tofu("apply", "-auto-approve")
         r = tofu("plan", "-detailed-exitcode", ok=(0, 2))
         if r.returncode:
             sys.exit("A plan straight after an apply should be empty:\n" + r.stdout)
