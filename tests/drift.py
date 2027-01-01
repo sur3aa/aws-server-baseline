@@ -29,6 +29,20 @@ def tofu(*args, ok=(0,)):
     return r
 
 
+def changes():
+    """What the next apply would touch."""
+    tofu("plan", "-out=drift.tfplan")
+    plan = json.loads(tofu("show", "-json", "drift.tfplan").stdout)
+    found = []
+    for r in plan.get("resource_changes", []):
+        before, after = r["change"]["before"] or {}, r["change"]["after"] or {}
+        # moto forgets a server's security group when it also has a public address. AWS doesn't.
+        different = {k for k in before.keys() | after.keys() if before.get(k) != after.get(k)} - {"vpc_security_group_ids"}
+        if r["change"]["actions"] not in (["no-op"], ["read"]) and different:
+            found.append(r["address"])
+    return found
+
+
 def group():
     return ec2.describe_security_groups(Filters=[{"Name": "group-name", "Values": ["baseline-server"]}])["SecurityGroups"][0]["GroupId"]
 
@@ -80,19 +94,16 @@ def main():
             except OSError:
                 time.sleep(0.5)
         tofu("apply", "-auto-approve")
-        # moto starts the server in the default group and only moves it on the second try. AWS doesn't.
-        tofu("apply", "-auto-approve")
-        r = tofu("plan", "-detailed-exitcode", ok=(0, 2))
-        if r.returncode:
-            sys.exit("A plan straight after an apply should be empty:\n" + r.stdout)
+        if changes():
+            sys.exit(f"A plan straight after an apply should be empty, but it changes {changes()}")
         missed = 0
         for change in BY_HAND:
             change()
-            noticed = tofu("plan", "-detailed-exitcode", ok=(0, 2)).returncode == 2
+            noticed = changes()
             tofu("apply", "-auto-approve")
-            repaired = tofu("plan", "-detailed-exitcode", ok=(0, 2)).returncode == 0
-            missed += not (noticed and repaired)
-            print(f"{change.__name__.replace('_', ' '):30} {'noticed' if noticed else 'MISSED':8} {'repaired' if noticed and repaired else 'NOT REPAIRED'}", flush=True)
+            left = changes()
+            missed += not noticed or bool(left)
+            print(f"{change.__name__.replace('_', ' '):28} {', '.join(noticed) or 'MISSED'}{'  NOT REPAIRED' if left else ''}", flush=True)
         return 1 if missed else 0
     finally:
         moto.terminate()
