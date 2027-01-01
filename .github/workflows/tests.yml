@@ -17,3 +17,16 @@ jobs:
       - name: No inbound rules and no SSH keys
         run: |
           if grep -nE 'ingress|key_name|aws_key_pair' *.tf; then exit 1; fi
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with: { tofu_version: 1.13.14, tofu_wrapper: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q "moto[server]>=5,<6" boto3
+      - run: tofu init -backend=false
+      - name: Change things by hand and see if the plan notices
+        run: python tests/drift.py
