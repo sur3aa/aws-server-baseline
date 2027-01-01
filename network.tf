@@ -49,6 +49,9 @@ resource "aws_vpc_security_group_egress_rule" "https" {
 }
 
 # Takes every rule off the VPC's default group, so nothing can use it by accident.
+# The empty lists matter: without them, a rule added later isn't noticed.
 resource "aws_default_security_group" "main" {
-  vpc_id = aws_vpc.main.id
+  vpc_id  = aws_vpc.main.id
+  ingress = []
+  egress  = []
 }
