@@ -15,7 +15,7 @@ import urllib.request
 URL = "http://127.0.0.1:5000"
 os.environ.update(AWS_ENDPOINT_URL=URL, AWS_ACCESS_KEY_ID="test", AWS_SECRET_ACCESS_KEY="test",
                   AWS_DEFAULT_REGION="ap-southeast-2", AWS_EC2_METADATA_DISABLED="true",
-                  TF_VAR_alert_email="alerts@example.com", TF_IN_AUTOMATION="1")
+                  TF_VAR_alert_email="alerts@example.com", TF_IN_AUTOMATION="1", MOTO_IAM_LOAD_MANAGED_POLICIES="true")
 import boto3  # noqa: E402  (it reads the address above)
 
 ec2, iam, cloudwatch = boto3.client("ec2"), boto3.client("iam"), boto3.client("cloudwatch")
