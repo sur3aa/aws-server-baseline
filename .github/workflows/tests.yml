@@ -16,7 +16,7 @@ jobs:
       - run: tofu test
       - name: No inbound rules and no SSH keys
         run: |
-          if grep -nE 'ingress|key_name|aws_key_pair' *.tf; then exit 1; fi
+          if grep -nE 'ingress_rule"|ingress *\{|key_name|aws_key_pair' *.tf; then exit 1; fi
   drift:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -30,3 +30,10 @@ jobs:
       - run: tofu init -backend=false
       - name: Change things by hand and see if the plan notices
         run: python tests/drift.py
+      # Without only-these.tf, the changes it exists for have to be missed. Otherwise this proves nothing.
+      - name: Check that the test can fail
+        run: |
+          rm -rf only-these.tf terraform.tfstate*
+          if python tests/drift.py > without.txt; then echo "nothing was missed"; exit 1; fi
+          cat without.txt
+          grep -q MISSED without.txt

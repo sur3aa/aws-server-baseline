@@ -15,16 +15,16 @@ import urllib.request
 URL = "http://127.0.0.1:5000"
 os.environ.update(AWS_ENDPOINT_URL=URL, AWS_ACCESS_KEY_ID="test", AWS_SECRET_ACCESS_KEY="test",
                   AWS_DEFAULT_REGION="ap-southeast-2", AWS_EC2_METADATA_DISABLED="true",
-                  TF_VAR_alert_email="alerts@example.com", TF_IN_AUTOMATION="1", MOTO_IAM_LOAD_MANAGED_POLICIES="true")
+                  TF_VAR_alert_email="alerts@example.com", TF_IN_AUTOMATION="1", TF_INPUT="0", MOTO_IAM_LOAD_MANAGED_POLICIES="true")
 import boto3  # noqa: E402  (it reads the address above)
 
 ec2, iam, cloudwatch = boto3.client("ec2"), boto3.client("iam"), boto3.client("cloudwatch")
 ANYWHERE = [{"CidrIp": "0.0.0.0/0"}]
 
 
-def tofu(*args, ok=(0,)):
-    r = subprocess.run(["tofu", *args, "-no-color", "-input=false"], text=True, capture_output=True)
-    if r.returncode not in ok:
+def tofu(*args):
+    r = subprocess.run(["tofu", *args, "-no-color"], text=True, capture_output=True)
+    if r.returncode:
         sys.exit(f"tofu {args[0]} failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}")
     return r
 
