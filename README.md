@@ -41,7 +41,7 @@ $(tofu output -raw connect)
 
 Someone opens SSH "just for a minute" and forgets. Does the next `tofu plan` say so? In my first version it didn't, because a plan only compares what it created.
 
-Now a test makes seven changes by hand, such as opening SSH, making the server an administrator and silencing the alarm. The plan has to notice each one, and `apply` has to undo it. [The five it used to miss, and why](docs/decisions.md).
+Now a test makes 14 changes by hand, such as opening SSH, making the server an administrator and silencing the alarm. The plan has to notice each one, and `apply` has to undo it. [The seven it used to miss, and why](docs/decisions.md).
 
 ## Limits
 
@@ -51,9 +51,11 @@ Now a test makes seven changes by hand, such as opening SSH, making the server a
 
 ## Tests
 
-`tofu test` uses a pretend AWS, so it needs no account and costs nothing. The tests fail if someone turns off disk encryption, the metadata token or the stopped-server alarm. GitHub also rejects any inbound rule or SSH key.
+`tofu test` uses a pretend AWS, so it needs no account and costs nothing. It checks the disk, the metadata token, the one outbound rule, the logs, and that both alarms reach the address you gave. GitHub also rejects any inbound rule or SSH key.
 
-A second test runs the same code against [moto](https://docs.getmoto.org/), which remembers changes, to check the ones made by hand. It's run again without the protection, and has to fail.
+A second test runs the same code against [moto](https://docs.getmoto.org/), which remembers changes, to check the ones made by hand.
+
+Then [`tests/break_it.py`](tests/break_it.py) puts in 24 faults, one at a time: an unencrypted disk, an alarm that emails nobody, a protection taken away. The tests have to notice every one.
 
 It hasn't been applied to a live AWS account yet.
 
